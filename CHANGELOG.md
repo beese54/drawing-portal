@@ -27,6 +27,11 @@ candidates, but are not releases.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-11-16
+
+MINOR: the survey prompt is a new step before the JSON download (nothing
+existing stops working), and the footer links change destination.
+
 ### Added
 
 - The pilot survey prompt is switched on. Just before the JSON export, users
@@ -537,7 +542,8 @@ from the upstream portal, whose code reported `1.0.0` but was never tagged.
 - Documentation corrected where it overstated AI use or described features
   that no longer exist.
 
-[Unreleased]: https://github.com/beese54/drawing-portal/compare/v1.4.1...HEAD
+[Unreleased]: https://sgts.gitlab-dedicated.com/wog/pub/hcoodp/genai-schematic-drawing-portal/drawing-portal/-/compare/v1.5.0...main
+[1.5.0]: https://sgts.gitlab-dedicated.com/wog/pub/hcoodp/genai-schematic-drawing-portal/drawing-portal/-/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/beese54/drawing-portal/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/beese54/drawing-portal/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/beese54/drawing-portal/compare/v1.3.0...v1.3.1

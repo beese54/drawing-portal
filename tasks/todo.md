@@ -1,3 +1,20 @@
+# Portal Contact Us + Feedback, survey prompt on → 1.5.0 (2026-11-16)
+
+- [x] MR !1 (`opentelemetry-api` 1.45.2, `deps:audit` red) and MR !2
+  (Playwright e2e smoke suite) merged
+- [x] MR !3: Contact Us → `mailto:ow_zhao_hui@pub.gov.sg`, Feedback →
+  `go.gov.sg/wise-feedback-form`, `PILOT_SURVEY` on with the same form.
+  e2e caught the intended change (export tests 4–5), suite updated: 9/9,
+  mutation-check 11/11, flake sweep 45/45. Merged → main `d027828`
+- [x] Release MR: changelog 1.5.0, BD-9 ticked in PROGRESS.md
+- [ ] Merge the release MR, tag `v1.5.0` on the merged commit
+- [ ] Verify an image built from the tag (`verify_release.sh`)
+- [ ] User: `wise-build` build args `APP_VERSION=1.5.0`,
+  `GIT_COMMIT=<tag commit>`, `APK_UPGRADE_RUN=<date>` → build → live
+  `/api/health` shows 1.5.0; record in the wise (non-prod) release log
+- [ ] Follow-ups: DSS SSP TL-4 / BD-9 / R-04; RELEASING.md and the
+  changelog's versioning note still describe GitHub/GHCR publishing
+
 # zlib CVE-2026-4738 → 1.4.1 rebuild (2026-11-10) → 1.4.1 live on non-prod, schedule on 1.4.1
 
 - [x] Weekly container scan: CVE-2026-4738 (Medium) on Alpine `zlib`
@@ -44,8 +61,9 @@
   10001, survey code absent from bundle (off), browser 20 checks, Trivy 0
 - [x] User (2026-11-05): non-prod GovPaaS on `:1.4.0`, live checks ok;
   `DAST_APP_IMAGE` → `:1.4.0`, schedule run, nothing new reported
-- [ ] Patch release when ready: FormSG link in `PILOT_SURVEY` (turns the
-  prompt and the guide's survey step on) + real Contact Us details
+- [x] ~~Patch release when ready~~: FormSG link in `PILOT_SURVEY` (turns the
+  prompt and the guide's survey step on) + real Contact Us details. Done as
+  **1.5.0** (MINOR, a new step for users), see the top of this file
 
 # Canvas usability + footer links (2026-11-04) → 1.3.0 live on non-prod
 
