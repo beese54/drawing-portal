@@ -1,4 +1,4 @@
-import { expect, type Page, type Download } from '@playwright/test';
+import { expect, type Page, type Download, type Locator } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
 /** The template every flow test draws with: it has fittings, pipes and
@@ -80,23 +80,50 @@ export interface ExportedSchematic {
   [key: string]: unknown;
 }
 
+/** Resolves with `value` once the locator is visible; never rejects (a wait
+ *  still pending when the test ends must not surface as an error). */
+export function whenVisible<T>(locator: Locator, value: T): Promise<T> {
+  return locator.waitFor().then(() => value, () => new Promise<T>(() => {}));
+}
+
+/** The pilot survey prompt shown before the JSON download (SurveyPrompt.tsx). */
+export function surveyPrompt(page: Page) {
+  const dialog = page.getByRole('dialog', { name: 'Help us improve the portal' });
+  return {
+    dialog,
+    skip: dialog.getByRole('button', { name: 'Skip and download' }),
+    take: dialog.getByRole('link', { name: /Take the survey and download/ }),
+    dontAskAgain: dialog.getByRole('checkbox', { name: "Don't ask me again on this computer" }),
+  };
+}
+
 /**
- * Click Export Metadata (JSON) and return the downloaded file, parsed.
- * A drawing with an unconnected port shows a warning first; the user's
- * "Export Anyway" is part of the normal flow, so accept it if it appears.
+ * Click Export Metadata (JSON) and step through what can come between the
+ * click and the download, without choosing for the user beyond that:
+ *  - an unconnected-port warning: accept with "Export Anyway";
+ *  - the pilot survey prompt: answer "Skip and download".
+ * Tests that are ABOUT the survey drive it themselves; for every other test it
+ * is just a step on the way to the file.
  */
 export async function exportMetadata(page: Page): Promise<{ download: Download; json: ExportedSchematic }> {
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export Metadata (JSON)' }).click();
   const exportAnyway = page.getByRole('button', { name: 'Export Anyway' });
-  // Either the download starts straight away, or the warning appears first.
-  const first = await Promise.race([
-    downloadPromise.then(() => 'download' as const),
-    exportAnyway.waitFor().then(() => 'warning' as const),
-  ]);
-  if (first === 'warning') await exportAnyway.click();
-  const download = await downloadPromise;
-  const path = await download.path();
-  const json = JSON.parse(await readFile(path, 'utf8')) as ExportedSchematic;
+  const { skip } = surveyPrompt(page);
+  for (;;) {
+    const next = await Promise.race([
+      downloadPromise.then(() => 'download' as const),
+      whenVisible(exportAnyway, 'warning' as const),
+      whenVisible(skip, 'survey' as const),
+    ]);
+    if (next === 'download') break;
+    await (next === 'warning' ? exportAnyway : skip).click();
+  }
+  return readDownload(await downloadPromise);
+}
+
+/** Parse a downloaded schematic JSON file. */
+export async function readDownload(download: Download): Promise<{ download: Download; json: ExportedSchematic }> {
+  const json = JSON.parse(await readFile(await download.path(), 'utf8')) as ExportedSchematic;
   return { download, json };
 }

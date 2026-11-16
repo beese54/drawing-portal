@@ -9,6 +9,9 @@ shows the right result, and files export and re-import.
 | Test (the behaviour it guards) | What would make it fail |
 |---|---|
 | app loads with the government banner, header and a symbol palette served by the API | frontend not served, `/api/symbols` broken, symbol images not loading |
+| the footer links, in DSS order, go to the portal contact email and its feedback form | wrong or reordered footer links, Contact Us email changed, an email link opening an empty tab |
+| "Take the survey and download" opens the feedback form in a new tab and still downloads the file | survey link wrong, survey blocking the download |
+| "Skip and download" downloads the file, and "Don't ask me again" stops the prompt next time | skip not downloading, the choice not remembered after a reload |
 | inserting a template puts a drawing on the canvas and enables the actions | template placement broken, buttons never enable |
 | Evaluate runs end to end and reports the known result for the reference drawing | any step of title-block → acknowledgment → `/api/evaluate` → report broken, **or the compliance result changes** |
 | Export Metadata downloads a JSON file containing everything that was drawn | download missing, wrong file name, elements or pipes dropped |

@@ -8,9 +8,8 @@
  * pub.gov.sg uses that same Government of Singapore wording.
  *
  * The links live in FOOTER_LINKS in externalLinks.ts, in the TL-4 order. Keep
- * that order. Contact Us and Feedback currently point at general PUB pages as
- * placeholders, which that file lists. The User Guide is in the header, not
- * here.
+ * that order. Contact Us is the portal's email address and Feedback its FormSG
+ * form (1.5.0). The User Guide is in the header, not here.
  *
  * Destinations, checked 2026-10-27:
  *  - Report Vulnerability: go.gov.sg/report-vulnerability, the channel IM8 ST-3
@@ -19,9 +18,9 @@
  *  - Privacy Statement and Terms of Use: PUB's, the pages pub.gov.sg's footer
  *    links to.
  *
- * Every link opens in a new tab, for the reason given on the PUB logo in
+ * Every web link opens in a new tab, for the reason given on the PUB logo in
  * AppLayout: a drawing lives only in browser memory, so leaving the page
- * would lose unsaved work.
+ * would lose unsaved work. The email link opens the mail app instead.
  *
  * Built natively, not with @govtechsg/sgds, for the reason in Masthead.
  *
@@ -67,25 +66,31 @@ export function Footer() {
             gap: '0 1.25rem',
           }}
         >
-          {FOOTER_LINKS.map((link) => (
-            <li key={link.label}>
-              <a
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${link.label} — opens in a new tab`}
-                style={{
-                  color: TEXT,
-                  textDecoration: 'underline',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  minHeight: '1.5rem',
-                }}
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
+          {FOOTER_LINKS.map((link) => {
+            // A mailto: link opens the user's email app and leaves this page
+            // alone, so it needs no new tab, and its label names the address
+            // (useful where no email app is set up).
+            const email = link.href.startsWith('mailto:') ? link.href.slice('mailto:'.length) : null;
+            return (
+              <li key={link.label}>
+                <a
+                  href={link.href}
+                  {...(email ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+                  title={email ?? undefined}
+                  aria-label={email ? `${link.label} — email ${email}` : `${link.label} — opens in a new tab`}
+                  style={{
+                    color: TEXT,
+                    textDecoration: 'underline',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    minHeight: '1.5rem',
+                  }}
+                >
+                  {link.label}
+                </a>
+              </li>
+            );
+          })}
         </ul>
       </nav>
 

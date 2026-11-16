@@ -34,9 +34,19 @@ Re-run the proof with `cd e2e && npm run mutation-check`.
 | 4 | Export Metadata downloads a JSON file containing everything that was drawn | M4: one element fewer in the drawing | ✅ `toHaveLength(226)` failed |
 | 5 | a drawing exported from a template re-imports into a fresh session with nothing lost | M5: one pipe removed between export and import | ✅ `toHaveLength` failed |
 | 6 | Clear Canvas, once confirmed, removes the drawing and disables the actions again | M6: dialog cancelled instead of confirmed | ✅ buttons stayed enabled |
+| 7 | the footer links, in DSS order, go to the portal contact email and its feedback form (added 2026-11-16, 1.5.0) | M8: bundle served with a different Contact Us email | ✅ `href` assertion failed |
+| 8 | "Take the survey and download" opens the feedback form in a new tab and still downloads the file (1.5.0) | M10: bundle served with a different form link | ✅ `href` assertion failed |
+| 9 | "Skip and download" downloads the file, and "Don't ask me again" stops the prompt next time (1.5.0) | M9: `surveyPromptDismissed` stripped from what the browser saves | ✅ "the survey prompt came back…" |
 
-8/8 mutants caught. No app code was edited for any mutation: they use
-Playwright network interception or a changed test step.
+11/11 mutants caught. No app code was edited for any mutation: they use
+Playwright network interception (including rewriting the served JS bundle),
+a browser init script, or a changed test step.
+
+**Regression caught, 2026-11-16:** switching the pilot survey prompt on (1.5.0)
+broke tests 4 and 5 before the tests were updated: the prompt now stands
+between the Export click and the download. The behaviour change was intended,
+so the shared `exportMetadata` helper now answers the prompt, and tests 8–9 pin
+the prompt itself.
 
 Pinned result for the reference drawing (`e2e/fixtures/two-storey-residential.json`,
 226 elements / 132 pipes): **2 FAIL, 6 PASS**. The FAILs are *Mode of Supply* and
@@ -46,6 +56,7 @@ must update the test in the same MR.
 ## Phase 3 — flake sweep
 
 `npm run flake-sweep` (5 × 6 tests): **30/30 passed**. No flakes.
+Re-run 2026-11-16 with 9 tests: **45/45 passed**.
 
 ## Found while testing (not fixed here — no production code changed)
 
