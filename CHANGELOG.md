@@ -27,6 +27,18 @@ candidates, but are not releases.
 
 ## [Unreleased]
 
+### Security
+
+- `opentelemetry-api` 1.45.1 → 1.45.2 (a FastAPI dependency) for
+  CVE-2026-126360 / GHSA-mf5v-w3w3-f6cg, which turned the `deps:audit` gate
+  red. The flaw is a regular-expression slowdown in
+  `TraceContextTextMapPropagator.extract()` on a crafted `traceparent` value
+  containing a newline. Not exploitable here: FastAPI only calls `extract()`
+  when an OpenTelemetry tracer provider is configured, and this app configures
+  none (no `opentelemetry-sdk` is installed). HTTP header values also cannot
+  carry the newline the attack needs. 1.45.2 has the same dependencies as
+  1.45.1; only the version and its two hashes changed in the lock.
+
 ## [1.4.1] - 2026-11-10
 
 ### Security
