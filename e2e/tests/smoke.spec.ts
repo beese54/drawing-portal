@@ -6,6 +6,9 @@ import {
   exportMetadata,
   insertTemplate,
   openApp,
+  readDownload,
+  surveyPrompt,
+  whenVisible,
 } from './helpers';
 
 /**
@@ -22,6 +25,23 @@ import {
 const FIXTURE = fileURLToPath(new URL('../fixtures/two-storey-residential.json', import.meta.url));
 const FIXTURE_ELEMENTS = 226;
 const FIXTURE_PIPES = 132;
+
+// The portal's own contact channels, written out here rather than imported
+// from the app: the test states what SHOULD ship, independently of the code.
+const FEEDBACK_FORM = 'https://go.gov.sg/wise-feedback-form';
+const CONTACT_EMAIL = 'ow_zhao_hui@pub.gov.sg';
+
+/** Click Export Metadata and get to the survey prompt, accepting the
+ *  unconnected-port warning on the way if the drawing triggers it. */
+async function openSurveyPrompt(page: import('@playwright/test').Page) {
+  const prompt = surveyPrompt(page);
+  await page.getByRole('button', { name: 'Export Metadata (JSON)' }).click();
+  const exportAnyway = page.getByRole('button', { name: 'Export Anyway' });
+  await expect(exportAnyway.or(prompt.dialog)).toBeVisible();
+  if (await exportAnyway.isVisible()) await exportAnyway.click();
+  await expect(prompt.dialog).toBeVisible();
+  return prompt;
+}
 
 async function importSchematic(page: import('@playwright/test').Page, file: string) {
   // The button builds a hidden <input type="file"> on the fly; Playwright
@@ -60,6 +80,81 @@ test('app loads with the government banner, header and a symbol palette served b
   // Nothing drawn yet, so every content action starts disabled.
   for (const action of contentActions(page)) await expect(action).toBeDisabled();
 });
+
+test('the footer links, in DSS order, go to the portal contact email and its feedback form', async ({ page }) => {
+  const footer = page.getByRole('navigation', { name: 'Footer' });
+  await expect(footer.getByRole('link')).toHaveText([
+    'Contact Us', 'Feedback', 'Report Vulnerability', 'Privacy Statement', 'Terms of Use',
+  ]);
+
+  // An email link opens the mail app; it must not open an empty new tab.
+  const contact = footer.getByRole('link', { name: /^Contact Us/ });
+  await expect(contact).toHaveAttribute('href', `mailto:${CONTACT_EMAIL}`);
+  await expect(contact).not.toHaveAttribute('target');
+  await expect(contact).toHaveAccessibleName(`Contact Us — email ${CONTACT_EMAIL}`);
+
+  // A web link opens in a new tab, so the unsaved drawing stays open here.
+  const feedback = footer.getByRole('link', { name: /^Feedback/ });
+  await expect(feedback).toHaveAttribute('href', FEEDBACK_FORM);
+  await expect(feedback).toHaveAttribute('target', '_blank');
+});
+
+test('"Take the survey and download" opens the feedback form in a new tab and still downloads the file', async ({ page, context }) => {
+  // Never contact the real form from a test: answer the new tab locally.
+  await context.route('https://go.gov.sg/**', (route) => route.fulfill({ body: 'feedback form (stub)' }));
+  await importSchematic(page, FIXTURE);
+  const prompt = await openSurveyPrompt(page);
+  await expect(prompt.take).toHaveAttribute('href', FEEDBACK_FORM);
+
+  const [popup, download] = await Promise.all([
+    page.waitForEvent('popup'),
+    page.waitForEvent('download'),
+    prompt.take.click(),
+  ]);
+  expect(popup.url()).toBe(FEEDBACK_FORM);
+  const { json } = await readDownload(download);
+  expect(json.elements).toHaveLength(FIXTURE_ELEMENTS);
+  await expect(prompt.dialog).toBeHidden();
+});
+
+test('"Skip and download" downloads the file, and "Don\'t ask me again" stops the prompt next time', async ({ page }) => {
+  await importSchematic(page, FIXTURE);
+  const prompt = await openSurveyPrompt(page);
+  await prompt.dontAskAgain.check();
+  const [first] = await Promise.all([page.waitForEvent('download'), prompt.skip.click()]);
+  expect((await readDownload(first)).json.elements).toHaveLength(FIXTURE_ELEMENTS);
+
+  // Second export, after a reload: the choice is remembered in this browser,
+  // so the file must download with no prompt. (The drawing and the closed
+  // Sheet Setup are remembered too, so the page comes back ready to export.)
+  // Not via exportMetadata(): that helper would quietly answer a prompt.
+  await page.reload();
+  const exportButton = page.getByRole('button', { name: 'Export Metadata (JSON)' });
+  await expect(exportButton).toBeEnabled();
+  const downloadPromise = page.waitForEvent('download');
+  await exportButton.click();
+  const exportAnyway = page.getByRole('button', { name: 'Export Anyway' });
+  let next = await firstOf(downloadPromise, exportAnyway, prompt.dialog);
+  if (next === 'warning') {
+    await exportAnyway.click();
+    next = await firstOf(downloadPromise, exportAnyway, prompt.dialog);
+  }
+  expect(next, 'the survey prompt came back despite "Don\'t ask me again"').toBe('download');
+  expect((await readDownload(await downloadPromise)).json.elements).toHaveLength(FIXTURE_ELEMENTS);
+});
+
+/** Which happens first after an export click: the download, the port warning, or the survey prompt. */
+function firstOf(
+  download: Promise<unknown>,
+  warning: import('@playwright/test').Locator,
+  survey: import('@playwright/test').Locator,
+) {
+  return Promise.race([
+    download.then(() => 'download' as const),
+    whenVisible(warning, 'warning' as const),
+    whenVisible(survey, 'survey' as const),
+  ]);
+}
 
 test('inserting a template puts a drawing on the canvas and enables the actions', async ({ page }) => {
   for (const action of contentActions(page)) await expect(action).toBeDisabled();

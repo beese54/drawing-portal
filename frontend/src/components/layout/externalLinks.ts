@@ -5,19 +5,21 @@
  * this is the only file to edit. The User Guide is not a link: it is part of
  * the portal (components/guide/), opened from the header.
  *
- * PLACEHOLDERS (set 2026-11-04, to be replaced by the System Owner):
- *  - CONTACT_US: PUB's general Contact Us page.
- *  - FEEDBACK: PUB's Help & Feedback form, the one PUB's Contact Us page
- *    links to.
- *  - PILOT_SURVEY: null (survey prompt off) until the FormSG link is ready.
- * These links work, but they point at general PUB pages, not pages for
- * this portal. Search for "PLACEHOLDER" to find them.
- *
- * Suggestion for the final links: use go.gov.sg short links (for example
- * go.gov.sg/<portal>-feedback). The destination can then change without a
- * new release of this portal. Claim the short link before pointing this file
- * at it: an unclaimed short link could be taken by someone else.
+ * Portal-specific destinations, set by the System Owner (2026-11-16):
+ *  - Contact Us: an email address (mailto:), so the footer opens the user's
+ *    email app rather than a new tab.
+ *  - Feedback and the pilot survey: the portal's FormSG feedback form, through
+ *    the go.gov.sg short link FEEDBACK_FORM_URL. The form behind it can change
+ *    without a new release; the short link itself must stay claimed by PUB.
+ *    (Checked 2026-11-16: redirects to form.gov.sg.)
+ * These replaced the general PUB pages used as placeholders in 1.3.0.
  */
+
+/** The portal's feedback form (FormSG), used by the footer and the survey prompt. */
+export const FEEDBACK_FORM_URL = 'https://go.gov.sg/wise-feedback-form';
+
+/** Where the footer's Contact Us link sends email. */
+export const CONTACT_EMAIL = 'ow_zhao_hui@pub.gov.sg';
 
 /**
  * The optional pilot survey offered when a user exports the JSON
@@ -25,11 +27,10 @@
  * null turns both off. Nothing from the drawing is added to this link: the
  * survey never receives the user's data.
  *
- * PLACEHOLDER: off until the pilot survey's FormSG link is ready. To turn it on:
- *   export const PILOT_SURVEY: { href: string } | null = { href: 'https://form.gov.sg/<form id>' };
- * Set it back to null when the pilot ends.
+ * On since 1.5.0, pointing at the same feedback form as the footer.
+ * Set it to null when the pilot ends.
  */
-export const PILOT_SURVEY: { href: string } | null = null;
+export const PILOT_SURVEY: { href: string } | null = { href: FEEDBACK_FORM_URL };
 
 export interface FooterLink {
   label: string;
@@ -44,8 +45,8 @@ export interface FooterLink {
  * The User Guide is opened from the header, so there is one place to look for it.
  */
 export const FOOTER_LINKS: FooterLink[] = [
-  { label: 'Contact Us', href: 'https://www.pub.gov.sg/contact-us' }, // PLACEHOLDER
-  { label: 'Feedback', href: 'https://eservices.pub.gov.sg/helpandfeedback/report' }, // PLACEHOLDER
+  { label: 'Contact Us', href: `mailto:${CONTACT_EMAIL}` },
+  { label: 'Feedback', href: FEEDBACK_FORM_URL },
   { label: 'Report Vulnerability', href: 'https://go.gov.sg/report-vulnerability' },
   { label: 'Privacy Statement', href: 'https://www.pub.gov.sg/privacy-statement' },
   { label: 'Terms of Use', href: 'https://www.pub.gov.sg/termsofuse' },

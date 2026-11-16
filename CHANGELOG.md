@@ -27,6 +27,23 @@ candidates, but are not releases.
 
 ## [Unreleased]
 
+### Added
+
+- The pilot survey prompt is switched on. Just before the JSON export, users
+  are offered the portal's feedback form (FormSG, via
+  `go.gov.sg/wise-feedback-form`) with **Take the survey and download** or
+  **Skip and download**. Both download the file, nothing from the drawing is
+  sent to the form, and "Don't ask me again" is remembered in the browser.
+  The User Guide's export step mentions it while it is on.
+
+### Changed
+
+- The footer's **Contact Us** and **Feedback** links now go to the portal's
+  own channels instead of general PUB pages (placeholders since 1.3.0):
+  Contact Us emails `ow_zhao_hui@pub.gov.sg`, and Feedback opens the FormSG
+  feedback form. An email link opens the mail app instead of a new tab, and
+  its accessible name includes the address.
+
 ### Security
 
 - `opentelemetry-api` 1.45.1 → 1.45.2 (a FastAPI dependency) for

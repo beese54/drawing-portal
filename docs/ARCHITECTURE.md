@@ -31,7 +31,7 @@ Two dashed boundaries in the diagram mark where trust changes: the **user's devi
 - **Saved in the browser's local storage** (on the user's computer only): the drawing (symbols, pipes, annotations) and the sheet settings, including the title block. The title block can hold names, addresses, emails, phone numbers and stamp and signature images. None of this is sent anywhere unless the user runs an evaluation or a Word export.
 - **Built in the browser:** the PDF drawing (jsPDF) and the JSON data file. Neither involves the server.
 - **User Guide:** part of the app, shown in place of the canvas. Its pictures are static files served by the container.
-- **Links to other sites:** the PUB logo and the footer links (Contact Us, Feedback, Report Vulnerability, Privacy Statement, Terms of Use) open in a new tab. An optional pilot survey link (FormSG) is built in but **switched off** in 1.4.0. When on, no drawing data is added to it.
+- **Links to other sites:** the PUB logo and the footer's web links (Feedback, Report Vulnerability, Privacy Statement, Terms of Use) open in a new tab; Contact Us is an email (`mailto:`) link that opens the user's email app. Feedback goes to the portal's FormSG form through `go.gov.sg/wise-feedback-form`. Since 1.5.0 the same form is also offered as an optional pilot survey just before the JSON export. Users can skip it, and no drawing data is added to the link.
 - Calls the API with relative paths, so every request is same-origin.
 
 ### 3.2 Backend (in the container)

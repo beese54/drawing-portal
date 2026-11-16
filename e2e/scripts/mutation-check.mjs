@@ -67,6 +67,26 @@ const mutants = [
     from: "  await insertTemplate(page);\n  for (const action of contentActions(page)) await expect(action).toBeEnabled();",
     to: "  await insertTemplate(page);\n  await page.evaluate(() => console.error('simulated CSP violation'));\n  for (const action of contentActions(page)) await expect(action).toBeEnabled();",
   },
+  // M8 and M10 rewrite the app's JavaScript bundle as the browser receives it,
+  // the same as shipping a build with the wrong value in it.
+  {
+    id: 'M8', test: 'footer links, in DSS order',
+    what: 'the build ships the wrong Contact Us email',
+    from: '  pageErrors = collectPageErrors(page);\n  await openApp(page);',
+    to: "  pageErrors = collectPageErrors(page);\n  await page.route('**/assets/*.js', async (route) => {\n    const res = await route.fetch();\n    await route.fulfill({ response: res, body: (await res.text()).replaceAll('ow_zhao_hui@pub.gov.sg', 'someone.else@pub.gov.sg') });\n  });\n  await openApp(page);",
+  },
+  {
+    id: 'M9', test: 'stops the prompt next time',
+    what: '"Don\'t ask me again" not saved in the browser (missing from the persist allowlist)',
+    from: '  pageErrors = collectPageErrors(page);\n  await openApp(page);',
+    to: "  pageErrors = collectPageErrors(page);\n  await page.addInitScript(() => {\n    const real = Storage.prototype.setItem;\n    Storage.prototype.setItem = function (key, value) {\n      if (key === 'schematic-ui') { const v = JSON.parse(value); v.state.surveyPromptDismissed = false; value = JSON.stringify(v); }\n      return real.call(this, key, value);\n    };\n  });\n  await openApp(page);",
+  },
+  {
+    id: 'M10', test: 'opens the feedback form in a new tab',
+    what: 'the survey points at the wrong form',
+    from: '  pageErrors = collectPageErrors(page);\n  await openApp(page);',
+    to: "  pageErrors = collectPageErrors(page);\n  await page.route('**/assets/*.js', async (route) => {\n    const res = await route.fetch();\n    await route.fulfill({ response: res, body: (await res.text()).replaceAll('wise-feedback-form', 'old-feedback-form') });\n  });\n  await openApp(page);",
+  },
 ];
 
 const results = [];
