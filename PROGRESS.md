@@ -109,7 +109,7 @@ Ran a `/code-review` pass on the pipe-diameter-label + Highest Direct Supply Fit
 
 - [x] ~~Verify symbol manager (custom SVG upload)~~ — **removed 2026-08-04**. The write API could not work: the production container filesystem is not writable and no storage is attached. Symbols are now added by committing an SVG and redeploying
 - [x] Add the official Singapore lion-head crest at `frontend/public/sg-crest.svg` — done 2026-08-02, extracted from `@govtechsg/sgds-web-component` v3.25.0. Closes DSS TL-3
-- [ ] **Publish a real support/contact channel (DSS BD-9)** — now the service's only route to its users. The placeholder "Report a Bug / Feedback" link was removed on 2026-08-01 and the in-app feedback dialog on 2026-08-02; neither was replaced. Also blocks PR-5, TL-4, WU-9 and both UU controls, which have no user-research instrument to rest on
+- [x] **Publish a real support/contact channel (DSS BD-9)** — done in 1.5.0 (2026-11-16): footer Contact Us emails `ow_zhao_hui@pub.gov.sg`, Feedback and the pilot survey prompt open the FormSG form at `go.gov.sg/wise-feedback-form`. Revisit PR-5, TL-4, WU-9 and the UU controls against it. Was: — now the service's only route to its users. The placeholder "Report a Bug / Feedback" link was removed on 2026-08-01 and the in-app feedback dialog on 2026-08-02; neither was replaced. Also blocks PR-5, TL-4, WU-9 and both UU controls, which have no user-research instrument to rest on
 - [ ] Auto-insert for vb_and_check_valve rule (bidet spray) — done; consider extending double-click auto-insert pattern to other warning types (MWELS rating, long bath capacity) if useful
 - [ ] _(add items here)_
 
