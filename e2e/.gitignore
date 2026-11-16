@@ -1,0 +1,4 @@
+node_modules/
+# Per-run output: screenshots, traces and the HTML report. Regenerated every run.
+test-results/
+playwright-report/

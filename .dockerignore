@@ -16,3 +16,5 @@ backend/knowledge/
 backend/symbols/custom/*
 !backend/symbols/custom/.gitkeep
 backend/tests/
+# Browser end-to-end tests run against the built image; never part of it.
+e2e/
