@@ -221,6 +221,8 @@ schematic-drawing-portal/
 │       ├── types/                    # TypeScript type definitions
 │       └── utils/                    # Geometry, mRL mapping, metadata builder
 │
+├── e2e/                              # Playwright browser smoke tests, run against the built image (see e2e/README.md)
+│
 └── docs/
     ├── ARCHITECTURE.md               # Components, data flow, deployment topology
     └── screenshots/                  # UI screenshots
